@@ -226,34 +226,87 @@ const badgeOf = p => BADGES.filter(b => p >= b[0]).pop();
 
 let sp = null;
 let ptok = 0;
+const TTS_LANG = 'ml-IN';
 const rate = () => slow ? 0.75 : 1;
+try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) {}
+function voiceFor(lang) {
+  try {
+    const voices = speechSynthesis.getVoices() || [];
+    const want = String(lang || 'en').toLowerCase();
+    const pref = want.slice(0, 2);
+    return voices.find(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(want))
+      || voices.find(v => (v.lang || '').toLowerCase().startsWith(pref))
+      || null;
+  } catch (e) { return null; }
+}
 function stopAudio() {
   ptok++;
-  if (sp) {
-    try { sp.onended = null; sp.onerror = null; sp.pause(); } catch (e) {}
-    sp = null;
-  }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  if (sp) { try { sp.onended = null; sp.onerror = null; sp.pause(); } catch (e) {} sp = null; }
   document.querySelectorAll('.playing').forEach(e => e.classList.remove('playing'));
 }
-function clip(id, mine) {
+function speakNow(text, mine) {
   return new Promise(res => {
-    if (mine !== ptok) return res(false);
-    let remote = false;
-    sp = new Audio('voice/' + id + '.mp3');
-    sp.defaultPlaybackRate = sp.playbackRate = rate();
-    sp.onended = () => res(mine === ptok);
-    sp.onerror = () => {
-      if (mine !== ptok || remote || !TXT[id]) return res(false);
-      remote = true;
-      sp = new Audio('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=ml&q=' + encodeURIComponent(TXT[id]));
-      sp.defaultPlaybackRate = sp.playbackRate = rate();
-      sp.onended = () => res(mine === ptok);
-      sp.onerror = () => res(false);
-      sp.play().catch(() => res(false));
-    };
-    sp.play().catch(e => { if (e.name === 'NotAllowedError') res(false); });
+    if (!window.speechSynthesis) return res(false);
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = TTS_LANG;
+    u.rate = rate();
+    const v = voiceFor(TTS_LANG);
+    if (v) u.voice = v;
+    let done = false;
+    const finish = ok => { if (!done) { done = true; res(ok); } };
+    u.onend = () => finish(mine === ptok);
+    u.onerror = () => finish(false);
+    setTimeout(() => {
+      if (mine !== ptok) return finish(false);
+      try { speechSynthesis.speak(u); } catch (e) { finish(false); }
+    }, 80);
   });
 }
+function playRemote(text, mine) {
+  return new Promise(res => {
+    if (mine !== ptok) return res(false);
+    const tl = TTS_LANG.slice(0, 2).toLowerCase();
+    sp = new Audio('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=' + tl + '&q=' + encodeURIComponent(String(text).slice(0, 180)));
+    sp.defaultPlaybackRate = sp.playbackRate = rate();
+    sp.onended = () => res(mine === ptok);
+    sp.onerror = () => res(false);
+    sp.play().catch(() => res(false));
+  });
+}
+async function speakText(text, mine) {
+  const t = String(text || '').trim();
+  if (!t || mine !== ptok) return false;
+  await new Promise(r => setTimeout(r, 160));
+  if (mine !== ptok) return false;
+  if (TTS_LANG.slice(0, 2).toLowerCase() !== 'ml' && voiceFor(TTS_LANG)) {
+    if (await speakNow(t, mine)) return mine === ptok;
+    if (mine !== ptok) return false;
+  }
+  return playRemote(t, mine);
+}
+function clip(id, mine) { return clipFile('voice/', id, mine); }
+function clipFile(dir, id, mine) {
+  return new Promise(res => {
+    if (mine !== ptok) return res(false);
+    const text = TXT[id];
+    let fell = false;
+    const fallback = () => {
+      if (fell || mine !== ptok) return;
+      fell = true;
+      speakText(text, mine).then(res);
+    };
+    try {
+      sp = new Audio(dir + id + '.mp3');
+      sp.defaultPlaybackRate = sp.playbackRate = rate();
+      sp.onended = () => { if (!fell) res(mine === ptok); };
+      sp.onerror = () => fallback();
+      const p = sp.play();
+      if (p && p.catch) p.catch(() => fallback());
+    } catch (e) { fallback(); }
+  });
+}
+function sayText(text) { stopAudio(); return speakText(text, ptok); }
 async function play(ids, el) {
   stopAudio();
   const mine = ptok;
@@ -370,18 +423,18 @@ function chapterView() {
   const learnSecs = () => (c.learn || []).map(sec => `<div class="sec"><h3>${esc(sec.h)}</h3>
         ${sec.rows.map(([e, t], k) => `<button class="grow" onclick="play('${sec.ids[k]}',this)"><span class="ge">${e}</span><span class="gtx">${esc(t)}</span></button>`).join('')}</div>`).join('');
   if (view.tab === 'learn' && c.grammar) {
-    body = learnSecs() + meanSec() + oppSec() + qaSec() +
+    body = meanSec() + oppSec() + qaSec() +
       (c.plurals ? `<div class="sec"><h3>🍎 Tap to hear: one and many</h3>${pluralGrid()}</div>` : '') + spellSec() +
       `<button class="nx" onclick="go({name:'ch',ch:'${c.id}',tab:'play'})">🎮 പരിശീലിക്കാം!</button>`;
   } else if (view.tab === 'learn') {
-    body = learnSecs() + meanSec() + oppSec() +
+    body = meanSec() + oppSec() +
       (c.plurals ? `<div class="sec"><h3>🍎 One and Many (Plurals)</h3>
         <div class="rules">
           <div style="background:#e3f2ff"><b>+ s</b> · bottle → bottle<u>s</u></div>
           <div style="background:#fff0d9"><b>+ es</b> after s, ss, x · bus → bus<u>es</u>, dress → dress<u>es</u>, fox → fox<u>es</u></div>
           <div style="background:#ffe3ef"><b>y → ies</b> · copy → cop<u>ies</u>, lady → lad<u>ies</u>, baby → bab<u>ies</u></div>
         </div>${pluralGrid()}</div>` : '') +
-      qaSec() + spellSec() + sumSec(c) +
+      qaSec() + spellSec() + 
       `<button class="nx" onclick="go({name:'ch',ch:'${c.id}',tab:'play'})">🎮 കളിക്കാം!</button>`;
   } else {
     const tile = (bg, i, t, sub, key, fn) => `<button class="gt" style="--b:${bg}" onclick="${fn}"><span class="i">${i}</span><b>${t}</b><small>${sub}</small>${key ? `<span class="s">${starStr(S[key] || 0)}</span>` : ''}</button>`;
@@ -499,6 +552,7 @@ function answer(btn, k) {
   }
   setScore(`✅ ${G.learned}/${G.total}`);
   document.getElementById('after').innerHTML = fb + `<button class="nx" onclick="showQ()">Next ➜</button>`;
+  sayText(q.a);
 }
 
 function chunkAnswer(a, perWord) {
