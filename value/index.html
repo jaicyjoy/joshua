@@ -131,28 +131,10 @@ function say(vidOrText, el) {
   return playUrl('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en&q=' + encodeURIComponent(text.slice(0, 180)), text);
 }
 function sayVid(vid, text, el) {
-  // Prefer local vid; keep text for fallback via LearnAudio path inside onerror — patch:
   stopAudio();
-  const mine = ptok;
-  if (el) el.classList.add('playing');
-  if (!vid) return say(text, el);
-  sp = new Audio('voice/' + vid + '.mp3');
-  sp.playbackRate = 0.95;
-  return new Promise(res => {
-    sp.onended = () => { if (el && mine === ptok) el.classList.remove('playing'); res(mine === ptok); };
-    sp.onerror = () => {
-      if (mine !== ptok) return res(false);
-      if (window.LearnAudio) return LearnAudio.speak(text || '', 'en-IN', 0.92, el).then(ok => res(!!ok));
-      if (el) el.classList.remove('playing');
-      res(false);
-    };
-    sp.play().catch(() => {
-      if (mine !== ptok) return res(false);
-      if (window.LearnAudio) return LearnAudio.speak(text || '', 'en-IN', 0.92, el).then(ok => res(!!ok));
-      if (el) el.classList.remove('playing');
-      res(false);
-    });
-  });
+  const spoken = String(text || '').trim();
+  if (window.LearnAudio && spoken) return LearnAudio.speak(spoken, 'en-IN', 0.92, el);
+  return say(spoken, el);
 }
 const ding = () => { if (window.LearnAudio) LearnAudio.ding(); };
 const buzz = () => { if (window.LearnAudio) LearnAudio.buzz(); };

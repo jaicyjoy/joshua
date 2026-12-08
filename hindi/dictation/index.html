@@ -81,16 +81,11 @@ function stopAudio(){
 /** Fresh Audio each click so 🔊 replays (same src would otherwise be silent). */
 function speak(textOrVid, el){
   stopAudio();
-  const mine=ptok;
-  if(el) el.classList.add('playing');
   const id=VID[textOrVid]||textOrVid;
-  sp=new Audio('voice/'+id+'.mp3');
-  sp.playbackRate=0.95;
-  return new Promise(res=>{
-    sp.onended=()=>{if(el&&mine===ptok)el.classList.remove('playing');res(mine===ptok);};
-    sp.onerror=()=>{if(el&&mine===ptok)el.classList.remove('playing');res(false);};
-    sp.play().catch(()=>{if(el&&mine===ptok)el.classList.remove('playing');res(false);});
-  });
+  const word=WORDS.find(x=>x.w===textOrVid||x.vid===id);
+  const text=word?word.w:String(textOrVid||'');
+  if(window.LearnAudio&&text) return LearnAudio.speak(text,'hi-IN',0.9,el);
+  return Promise.resolve(false);
 }
 function home(){
   const g=gotStars(),t=totalStars(),pct=t?Math.round(g/t*100):0;

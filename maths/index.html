@@ -49,6 +49,7 @@ button,a{font-family:inherit}
   <div class="ovtop"><button type="button" onclick="closeOv()">✕</button><div class="t" id="ovt"></div><div class="sc" id="ovs"></div></div>
   <div class="ovb" id="ovb"></div>
 </div>
+<script src="../assets/learn-audio.js?v=3"></script>
 <script>
 const SKEY = 'joshua-maths2-v1';
 let S = JSON.parse(localStorage.getItem(SKEY) || '{}');
@@ -202,14 +203,19 @@ function showHome() {
     <button type="button" class="nx" onclick="startQuiz()">🎯 Quiz</button>
     <button type="button" class="nx alt" onclick="closeOv()">← Topics</button>`;
 }
+function mathsSay(text) {
+  const spoken = String(text || '').replace(/×/g, ' times ').replace(/=/g, ' equals ').replace(/\?/g, '');
+  if (window.LearnAudio) LearnAudio.speak(spoken, 'en-IN', 0.92);
+}
 function startLearn() {
   document.getElementById('ovb').innerHTML = `
     <div class="card learn" style="text-align:left">
       <h2 style="text-align:center">${CUR.emoji} Learn</h2>
-      ${CUR.learn.map((p,i)=>`<p><b>${i+1}.</b> ${p}</p>`).join('')}
+      ${CUR.learn.map((p,i)=>`<p><b>${i+1}.</b> ${p} ${LearnAudio.btn(p,'en-IN')}</p>`).join('')}
       <div style="text-align:center"><button type="button" class="nx" onclick="startQuiz()">🎯 Practise</button>
       <button type="button" class="nx alt" onclick="showHome()">←</button></div>
     </div>`;
+  if (CUR.learn[0]) mathsSay(CUR.learn[0]);
 }
 function startQuiz() {
   G = { queue: shuffle(CUR.quiz.map((q,i)=>({...q,_i:i}))), i: 0, right: 0, done: false };
@@ -224,10 +230,11 @@ function showQ() {
   document.getElementById('ovb').innerHTML = `
     <div class="prog">Question ${G.i+1} of ${G.queue.length}</div>
     <div class="card">
-      <div class="bigq">${x.q}</div>
+      <div class="bigq">${x.q} ${LearnAudio.btn(x.q.replace(/×/g,' times ').replace(/=/g,' equals ').replace('?',''),'en-IN')}</div>
       <div class="opts">${opts.map(o=>`<button type="button" class="opt" onclick="pick(this,'${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')}</div>
       <div class="fb" id="fb"></div><div id="after"></div>
     </div>`;
+  mathsSay(x.q);
 }
 function pick(btn, val) {
   if (G.done) return;
@@ -238,8 +245,8 @@ function pick(btn, val) {
     b.style.pointerEvents = 'none';
     if (b.textContent === x.a) b.classList.add('ok');
   });
-  if (ok) { btn.classList.add('ok'); G.right++; document.getElementById('fb').className='fb good'; document.getElementById('fb').textContent='Yes! 🌟'; }
-  else { btn.classList.add('bad'); document.getElementById('fb').className='fb bad'; document.getElementById('fb').textContent='Answer: '+x.a; }
+  if (ok) { btn.classList.add('ok'); G.right++; document.getElementById('fb').className='fb good'; document.getElementById('fb').textContent='Yes! 🌟'; mathsSay('Yes. ' + x.a); }
+  else { btn.classList.add('bad'); document.getElementById('fb').className='fb bad'; document.getElementById('fb').textContent='Answer: '+x.a; mathsSay('The answer is ' + x.a); }
   document.getElementById('after').innerHTML = `<button type="button" class="nx" onclick="G.i++;showQ()">Next ➜</button>`;
 }
 function endQ() {

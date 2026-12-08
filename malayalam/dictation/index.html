@@ -125,34 +125,11 @@ function stopAudio() {
 /** Fresh Audio + cache-buster every tap so 🔊 always replays. */
 function playW(textOrVid, el) {
   stopAudio();
-  const mine = ptok;
-  if (el) el.classList.add('playing');
   const id = VID[textOrVid] || textOrVid;
   const word = WORDS.find(x => x.w === textOrVid || x.vid === id);
-  const text = word ? word.w : String(textOrVid);
-  const done = (ok) => { if (el && mine === ptok) el.classList.remove('playing'); return ok && mine === ptok; };
-  return new Promise(res => {
-    sp = new Audio('voice/' + id + '.mp3?r=' + Date.now());
-    sp.defaultPlaybackRate = sp.playbackRate = rate();
-    sp.onended = () => res(done(true));
-    sp.onerror = () => {
-      if (mine !== ptok) return res(false);
-      if (window.LearnAudio) {
-        LearnAudio.speak(text, 'ml-IN', rate(), el).then(ok => res(done(!!ok)));
-        return;
-      }
-      sp = new Audio('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=ml&q=' + encodeURIComponent(text.slice(0, 160)));
-      sp.defaultPlaybackRate = sp.playbackRate = rate();
-      sp.onended = () => res(done(true));
-      sp.onerror = () => res(done(false));
-      sp.play().catch(() => res(done(false)));
-    };
-    sp.play().catch(() => {
-      if (mine !== ptok) return res(false);
-      if (window.LearnAudio) return LearnAudio.speak(text, 'ml-IN', rate(), el).then(ok => res(done(!!ok)));
-      res(done(false));
-    });
-  });
+  const text = word ? word.w : String(textOrVid || '');
+  if (window.LearnAudio && text) return LearnAudio.speak(text, 'ml-IN', rate(), el);
+  return Promise.resolve(false);
 }
 function toggleSlow() {
   slow = !slow;

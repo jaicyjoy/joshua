@@ -127,7 +127,7 @@
               try { w.speechSynthesis.speak(u); } catch (e2) {
                 playRemote(text, L, el, mine).then(resolve);
               }
-            }, 40);
+            }, 160);
           } catch (e) {
             playRemote(text, L, el, mine).then(resolve);
           }
