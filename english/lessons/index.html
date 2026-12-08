@@ -415,11 +415,11 @@ function chapterView() {
         ${c.meanings.map(([w, m, e], k) => `<button class="wcard" onclick="play('${c.mA[k]}',this)"><div class="e">${e}</div><div class="w">${esc(w)}</div><div class="m">means <b>${esc(m)}</b></div></button>`).join('')}</div></div>` : '';
   const oppSec = () => c.opposites && c.opposites.length ? `<div class="sec"><h3>↔️ ${esc(c.oTitle || 'Opposites')}</h3><p class="hint">Tap to hear.</p>
         ${c.opposites.map(([a, b, ea, eb], k) => `<button class="opp" onclick="play('${c.oA[k]}',this)"><div><span>${ea}</span>${esc(a)}</div><div class="ar">⇄</div><div><span>${eb}</span>${esc(b)}</div></button>`).join('')}</div>` : '';
-  const qaSec = () => c.qa && c.qa.length ? `<div class="sec"><h3>❓ Questions and Answers</h3><p class="hint">Read the question, say your answer, then tap "Show answer".</p>
-        ${c.qa.map(([q, a], k) => `<div class="qa" id="qa${k}"><div class="q"><span>${k + 1}. ${esc(q)}</span><button class="say" onclick="play('${c.qA[k]}',this)">🔊</button></div>
-          <div id="ans${k}" style="display:none"><div class="ans"><span>${esc(a)}</span><button class="say" onclick="play('${c.aA[k]}',this)">🔊</button></div>
-          ${c.family && k === 0 ? `<div class="fam">${c.family.map(([n, e], i) => `<div><span>${e}</span>${n}<i>${i + 1}</i></div>`).join('')}</div>` : ''}</div>
-          <button class="show" id="sh${k}" onclick="showAns(${k})">👀 Show answer</button></div>`).join('')}</div>` : '';
+  const qaSec = () => c.qa && c.qa.length ? `<div class="sec"><h3>❓ Questions and Answers</h3><p class="hint">Tap 🔊 to hear the question and the answer.</p>
+        ${c.qa.map(([q, a], k) => `<div class="qa"><div class="q"><span>${k + 1}. ${esc(q)}</span><button class="say" onclick="play('${c.qA[k]}',this)">🔊</button></div>
+          <div class="ans"><span>${esc(a)}</span><button class="say" onclick="play('${c.aA[k]}',this)">🔊</button></div>
+          ${c.family && k === 0 ? `<div class="fam">${c.family.map(([n, e], i) => `<div><span>${e}</span>${n}<i>${i + 1}</i></div>`).join('')}</div>` : ''}
+          </div>`).join('')}</div>` : '';
   const learnSecs = () => (c.learn || []).filter(sec => !/the story/i.test(sec.h)).map(sec => `<div class="sec"><h3>${esc(sec.h)}</h3>
         ${sec.rows.map(([e, t], k) => `<button class="grow" onclick="play('${sec.ids[k]}',this)"><span class="ge">${e}</span><span class="gtx">${esc(t)}</span></button>`).join('')}</div>`).join('');
   if (view.tab === 'learn' && c.grammar) {

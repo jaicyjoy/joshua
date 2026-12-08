@@ -403,11 +403,11 @@ function chapterView() {
           <div style="background:#fff0d9"><b>+ es</b> after s, ss, x · bus → bus<u>es</u>, dress → dress<u>es</u>, fox → fox<u>es</u></div>
           <div style="background:#ffe3ef"><b>y → ies</b> · copy → cop<u>ies</u>, lady → lad<u>ies</u>, baby → bab<u>ies</u></div>
         </div>${pluralGrid()}</div>` : ''}
-      <div class="sec"><h3>❓ Questions and Answers</h3><p class="hint">Read the question, say your answer, then tap "Show answer".</p>
-        ${c.qa.map(([q, a], k) => `<div class="qa" id="qa${k}"><div class="q"><span>${k + 1}. ${esc(q)}</span><button class="say" onclick="play('${c.qA[k]}',this)">🔊</button></div>
-          <div id="ans${k}" style="display:none"><div class="ans"><span>${esc(a)}</span><button class="say" onclick="play('${c.aA[k]}',this)">🔊</button></div>
-          ${c.family && k === 0 ? `<div class="fam">${c.family.map(([n, e], i) => `<div><span>${e}</span>${n}<i>${i + 1}</i></div>`).join('')}</div>` : ''}</div>
-          <button class="show" id="sh${k}" onclick="showAns(${k})">👀 Show answer</button></div>`).join('')}</div>
+      <div class="sec"><h3>❓ Questions and Answers</h3><p class="hint">Tap 🔊 to hear the question and the answer.</p>
+        ${c.qa.map(([q, a], k) => `<div class="qa"><div class="q"><span>${k + 1}. ${esc(q)}</span><button class="say" onclick="play('${c.qA[k]}',this)">🔊</button></div>
+          <div class="ans"><span>${esc(a)}</span><button class="say" onclick="play('${c.aA[k]}',this)">🔊</button></div>
+          ${c.family && k === 0 ? `<div class="fam">${c.family.map(([n, e], i) => `<div><span>${e}</span>${n}<i>${i + 1}</i></div>`).join('')}</div>` : ''}
+          </div>`).join('')}</div>
       ${spellSec()}
       <button class="nx" onclick="go({name:'ch',ch:'${c.id}',tab:'play'})">🎮 Let's play!</button>`;
   } else {
