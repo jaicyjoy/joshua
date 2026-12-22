@@ -11,6 +11,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .ml{font-family:"Noto Sans Malayalam","Malayalam Sangam MN","Kartika",sans-serif}
 #app{max-width:980px;margin:0 auto;padding:14px 14px 60px}
 
+.topnav{display:flex;gap:8px;margin:0 0 8px}
+.topnav a{width:46px;height:46px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:22px;color:#2b2d42;box-shadow:0 4px 0 #d9d9e8}
 .hero{text-align:center;padding:18px 10px 8px}
 .hero .rb{font-size:64px;animation:bob 2.4s ease-in-out infinite;display:inline-block}
 .hero h1{margin:4px 0 2px;font-size:40px;color:#ef476f;text-shadow:3px 3px 0 #fff}
@@ -180,6 +182,7 @@ function home() {
   const keys = D.chapters.map(c => c.id).concat(['all']);
   const total = keys.reduce((s, k) => s + best(k), 0);
   app.innerHTML = `
+    <div class="topnav"><a href="../../index.html" title="Home">🏠</a><a href="../" title="Back">←</a></div>
     <div class="hero">
       <div class="rb">📚</div>
       <h1>हिंदी पाठ</h1>
@@ -203,6 +206,7 @@ function home() {
 
 function bar(c1, c2, small, title, em, backTo) {
   return `<div class="bar" style="--c1:${c1};--c2:${c2}">
+    <button class="backbtn" onclick="location.href='../../index.html'" title="Home">🏠</button>
     <button class="backbtn" onclick='go(${JSON.stringify(backTo)})'>⬅️</button>
     <div class="bt"><small>${small}</small><b>${esc(title)}</b></div>
     <span class="bem">${em}</span></div>`;
